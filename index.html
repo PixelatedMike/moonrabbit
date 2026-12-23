@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moon Rabbit — Mike</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --card: #171a21;
+      --text: #eef1f6;
+      --muted: #9aa3b2;
+      --accent: #6ea8fe;
+      --border: #262b36;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .album {
+      max-width: 760px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .header {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 24px;
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .cover {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 10px;
+      background: #222630;
+    }
+    .meta h1 { margin: 4px 0 6px; font-size: 1.75rem; }
+    .meta .artist { color: var(--muted); font-size: 1.05rem; margin-bottom: 12px; }
+    .meta .notes { color: var(--muted); font-size: 0.92rem; line-height: 1.5; }
+    .player {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .now-playing { font-size: 0.95rem; color: var(--muted); }
+    .now-playing strong { color: var(--text); }
+    audio { width: 100%; }
+    .tracks { list-style: none; margin: 0; padding: 0; }
+    .track {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .track:last-child { border-bottom: none; }
+    .track:hover { background: rgba(255, 255, 255, 0.03); }
+    .track.active { background: rgba(110, 168, 254, 0.12); }
+    .track-left { display: flex; gap: 14px; align-items: baseline; }
+    .num { color: var(--muted); width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
+    .track-right { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 0.9rem; }
+    .track-right a { color: var(--accent); text-decoration: none; }
+    .track-right a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .header { grid-template-columns: 1fr; }
+      .cover { max-width: 280px; }
+    }
+  </style>
+  <link rel="icon" type="image/x-icon" href="images/favicon.png">
+</head>
+<body>
+  <main class="album">
+    <section class="header">
+      <img class="cover" src="images/cover.png" alt="Album cover" />
+      <div class="meta">
+        <div style="color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.06em;">Album · 2026</div>
+        <h1>Moon Rabbit</h1>
+        <div class="artist">Mike</div>
+        <p class="notes">WE MADE AN ALBUM BABEY</p>
+      </div>
+    </section>
+
+    <section class="player">
+      <div class="now-playing">Now playing: <strong id="nowTitle">—</strong></div>
+      <audio id="audio" controls preload="metadata"></audio>
+    </section>
+
+    <ol class="tracks" id="tracklist"></ol>
+  </main>
+
+  <script>
+    const tracks = [
+      { title: "Moon Rabbit", duration: "2:13", flac: "flac/Moon Rabbit.flac", mfa: "m4a/Moon Rabbit.m4a" },
+      { title: "Moon Rabbit - full ver.", duration: "4:01", flac: "flac/Moon Rabbit (full ver.).flac", mfa: "m4a/Moon Rabbit (full ver.).m4a" },
+      { title: "We'll Find Our Time", duration: "2:33", flac: "flac/We'll Find Our Time.flac", mfa: "m4a/We'll Find Our Time.m4a" },
+      { title: "Love to Keep Me Warm (ft. Megan)", duration: "2:26", flac: "flac/Love To Keep Me Warm.flac", mfa: "m4a/Love To Keep Me Warm.m4a" },
+    ];
+
+    const audio = document.getElementById("audio");
+    const list = document.getElementById("tracklist");
+    const nowTitle = document.getElementById("nowTitle");
+    let currentIndex = 0;
+
+    function loadTrack(index, autoplay = false) {
+      currentIndex = index;
+      const track = tracks[index];
+      audio.src = track.flac;
+      nowTitle.textContent = `${index + 1}. ${track.title}`;
+      [...list.children].forEach((el, i) => el.classList.toggle("active", i === index));
+      if (autoplay) audio.play().catch(() => {});
+    }
+
+    tracks.forEach((track, i) => {
+      const li = document.createElement("li");
+      li.className = "track";
+      li.innerHTML = `
+        <div class="track-left">
+          <span class="num">${i + 1}</span>
+          <span>${track.title}</span>
+        </div>
+        <div class="track-right">
+          <span>${track.duration}</span>
+          <a href="${track.flac}" download onclick="event.stopPropagation()">FLAC</a>
+          <a href="${track.mfa}" download onclick="event.stopPropagation()">m4a</a>
+        </div>
+      `;
+      li.addEventListener("click", () => loadTrack(i, true));
+      list.appendChild(li);
+    });
+
+    audio.addEventListener("ended", () => {
+      if (currentIndex + 1 < tracks.length) {
+        loadTrack(currentIndex + 1, true);
+      }
+    });
+
+    if (tracks.length) loadTrack(0, false);
+  </script>
+</body>
+</html>
