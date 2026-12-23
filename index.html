@@ -72,7 +72,7 @@
     .track-left { display: flex; gap: 14px; align-items: baseline; }
     .num { color: var(--muted); width: 24px; text-align: right; font-variant-numeric: tabular-nums; }
     .track-right { display: flex; gap: 14px; align-items: center; color: var(--muted); font-size: 0.9rem; }
-    .track-right a { color: var(--accent); text-decoration: none; }
+    a { color: var(--accent); text-decoration: none; }
     .track-right a:hover { text-decoration: underline; }
     @media (max-width: 600px) {
       .header { grid-template-columns: 1fr; }
@@ -90,6 +90,10 @@
         <h1>Moon Rabbit</h1>
         <div class="artist">Mike</div>
         <p class="notes">WE MADE AN ALBUM BABEY</p>
+        <p>
+          Download album:
+          <a href="https://mega.nz/folder/CEpj1CDC#XlrBCiOdlT8oHqhUIfODjQ" download onclick="event.stopPropagation()">MEGA</a>
+        </p>
       </div>
     </section>
 
